@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Profile Extractor — Demo</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    max-width: 760px;
+    margin: 40px auto;
+    padding: 0 20px;
+    color: #1a1a1a;
+    background: #f7f7f5;
+  }
+  h1 { font-size: 1.4rem; margin-bottom: 4px; }
+  .sub { color: #666; font-size: 0.9rem; margin-bottom: 24px; }
+  .row { display: flex; gap: 8px; margin-bottom: 20px; }
+  select, button {
+    font-size: 0.95rem;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+  button {
+    background: #1a1a1a;
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .field-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #888;
+    margin-top: 14px;
+  }
+  .field-value { font-size: 0.95rem; margin-top: 2px; }
+  .pill {
+    display: inline-block;
+    background: #eef1ff;
+    color: #2b3a9e;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.82rem;
+    margin: 3px 4px 0 0;
+  }
+  .entry { border-top: 1px solid #eee; padding-top: 10px; margin-top: 10px; }
+  .warn { color: #a15c00; font-size: 0.85rem; }
+  img.avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: #ddd; }
+  pre {
+    background: #111;
+    color: #dfffe0;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+  <h1>Profile Extractor — Demo</h1>
+  <p class="sub">Pick a mock profile, fetch it through the API, and render the structured JSON below.</p>
+
+  <div class="row">
+    <select id="profileSelect"></select>
+    <button id="fetchBtn">Extract</button>
+  </div>
+
+  <div id="result"></div>
+
+  <script>
+    const select = document.getElementById("profileSelect");
+    const btn = document.getElementById("fetchBtn");
+    const result = document.getElementById("result");
+
+    async function loadOptions() {
+      const res = await fetch("/");
+      const data = await res.json();
+      select.innerHTML = "";
+      data.available_mock_profiles.forEach((path) => {
+        const id = path.split("/").pop();
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = id;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderList(label, items, render) {
+      if (!items || items.length === 0) return "";
+      return `<div class="field-label">${label}</div>` +
+        items.map((item) => `<div class="entry">${render(item)}</div>`).join("");
+    }
+
+    function renderProfile(p) {
+      const skills = (p.skills || [])
+        .map((s) => `<span class="pill">${s}</span>`)
+        .join("");
+
+      return `
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:14px;">
+            ${p.profile_image_url ? `<img class="avatar" src="${p.profile_image_url}" onerror="this.style.display='none'">` : ""}
+            <div>
+              <div style="font-size:1.15rem; font-weight:600;">${p.name || "—"}</div>
+              <div style="color:#555;">${p.headline || ""}</div>
+              <div style="color:#888; font-size:0.85rem;">${p.location || ""}</div>
+            </div>
+          </div>
+
+          ${p.about ? `<div class="field-label">About</div><div class="field-value">${p.about}</div>` : ""}
+
+          ${renderList("Experience", p.experience, (e) => `
+            <strong>${e.title || ""}</strong> · ${e.company || ""}<br>
+            <span style="color:#888; font-size:0.85rem;">${e.duration || ""}</span><br>
+            ${e.description || ""}
+          `)}
+
+          ${renderList("Education", p.education, (e) => `
+            <strong>${e.school || ""}</strong><br>
+            ${e.degree || ""} ${e.field ? "· " + e.field : ""}<br>
+            <span style="color:#888; font-size:0.85rem;">${e.duration || ""}</span>
+          `)}
+
+          ${skills ? `<div class="field-label">Skills</div><div>${skills}</div>` : ""}
+
+          ${renderList("Certifications", p.certifications, (c) => `
+            <strong>${c.name || ""}</strong> · ${c.issuer || ""}<br>
+            <span style="color:#888; font-size:0.85rem;">${c.date || ""}</span>
+          `)}
+
+          ${renderList("Languages", p.languages, (l) => `${l.name || ""} — ${l.proficiency || ""}`)}
+
+          ${(p.warnings && p.warnings.length) ? `<div class="field-label">Warnings</div><div class="warn">${p.warnings.join("<br>")}</div>` : ""}
+        </div>
+        <div class="field-label">Raw JSON</div>
+        <pre>${JSON.stringify(p, null, 2)}</pre>
+      `;
+    }
+
+    async function extractSelected() {
+      btn.disabled = true;
+      btn.textContent = "Extracting…";
+      result.innerHTML = "";
+      try {
+        const res = await fetch("/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ profile_url: select.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          result.innerHTML = `<div class="card warn">Error: ${data.detail || res.status}</div>`;
+        } else {
+          result.innerHTML = renderProfile(data);
+        }
+      } catch (err) {
+        result.innerHTML = `<div class="card warn">Request failed: ${err}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Extract";
+      }
+    }
+
+    btn.addEventListener("click", extractSelected);
+    loadOptions();
+  </script>
+</body>
+</html>

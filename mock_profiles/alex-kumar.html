@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Alex Kumar | Mock Profile</title>
+</head>
+<body>
+  <!--
+    This page intentionally uses data-field attributes instead of the semantic
+    classes used in the other two mock profiles. Real profile-page markup drifts
+    over time (class names get renamed, hashed, or restructured on redeploys),
+    so this page exists to exercise the scraper's fallback selector logic
+    rather than only its primary one.
+  -->
+  <div data-field="header">
+    <img data-field="profile-image" src="https://example.com/images/alex-kumar.jpg" alt="Profile photo">
+    <h1 data-field="name">Alex Kumar</h1>
+    <div data-field="headline">Founder & AI Engineer @ Quantixiom | GenAI, LLM Systems</div>
+    <div data-field="location">Ghaziabad, Uttar Pradesh, India</div>
+  </div>
+
+  <div data-field="about">
+    Early-career software engineer building AI automation tooling. Founded a solo consulting
+    practice focused on GenAI and LLM-powered workflows for small businesses.
+  </div>
+
+  <div data-field="experience">
+    <div data-field="experience-entry">
+      <span data-field="exp-title">Associate Software Engineer</span>
+      <span data-field="exp-company">Tech Mahindra</span>
+      <span data-field="exp-duration">2023 - Present</span>
+      <span data-field="exp-description">Working across Python services and internal tooling.</span>
+    </div>
+    <div data-field="experience-entry">
+      <span data-field="exp-title">Founder</span>
+      <span data-field="exp-company">Quantixiom</span>
+      <span data-field="exp-duration">2024 - Present</span>
+      <span data-field="exp-description">Independent AI automation and consulting practice.</span>
+    </div>
+  </div>
+
+  <div data-field="education">
+    <div data-field="education-entry">
+      <span data-field="edu-school">Example Institute of Technology</span>
+      <span data-field="edu-degree">B.Tech</span>
+      <span data-field="edu-field">Computer Science</span>
+      <span data-field="edu-duration">2019 - 2023</span>
+    </div>
+  </div>
+
+  <div data-field="skills">
+    <span data-field="skill">Python</span>
+    <span data-field="skill">FastAPI</span>
+    <span data-field="skill">LangGraph</span>
+    <span data-field="skill">GenAI</span>
+  </div>
+
+  <div data-field="certifications">
+    <div data-field="cert-entry">
+      <span data-field="cert-name">NVIDIA NIM Fundamentals</span>
+      <span data-field="cert-issuer">NVIDIA</span>
+      <span data-field="cert-date">2024</span>
+    </div>
+  </div>
+
+  <div data-field="languages">
+    <div data-field="language-entry">
+      <span data-field="lang-name">English</span>
+      <span data-field="lang-level">Professional working proficiency</span>
+    </div>
+    <div data-field="language-entry">
+      <span data-field="lang-name">Hindi</span>
+      <span data-field="lang-level">Native or bilingual proficiency</span>
+    </div>
+  </div>
+</body>
+</html>
